@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body { margin: 0; font-family: system-ui, sans-serif; }
+        nav { display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1rem; border-bottom: 1px solid #ddd; }
+        nav h1 { margin: 0; font-size: 1.5rem; }
+        nav a { color: inherit; text-decoration: none; }
+        main { padding: 1rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1><a href="~/">DN</a></h1>
+    </nav>
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>
