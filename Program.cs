@@ -13,6 +13,8 @@ builder.Services.AddDbContext<Database>(options => options.UseSqlServer(new SqlC
     UserID = builder.Configuration["CLAUDE_DATABASE_LOGIN"],
     Password = builder.Configuration["CLAUDE_DATABASE_PASSWORD"],
     InitialCatalog = builder.Configuration["CLAUDE_DATABASE_TEST_DB"],
+    // The test server's certificate is self-signed. Do not carry this over to production.
+    TrustServerCertificate = true,
 }.ConnectionString));
 
 var auth = builder.Services
