@@ -1,0 +1,127 @@
+@using VTest.Models
+@model NoteViewModel
+@{
+    var editing = Model.Mode != NoteMode.View;
+    ViewData["Title"] = Model.Mode == NoteMode.Create ? "New note" : Model.Name;
+}
+
+@if (!editing)
+{
+    <article class="note">
+        <div class="note-header">
+            <h2>@Model.Name</h2>
+            <a class="button" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this note? This cannot be undone.')">
+                <button class="button danger">Delete</button>
+            </form>
+        </div>
+        <ul class="tags">
+            @foreach (var tag in Model.Tags)
+            {
+                <li class="tag">@tag</li>
+            }
+        </ul>
+        <div class="note-content">@Model.Content</div>
+    </article>
+}
+else
+{
+    <form class="note" method="post">
+        <div asp-validation-summary="All" class="errors"></div>
+
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" maxlength="200" required autofocus />
+
+        <span id="tags-label">Tags</span>
+        <ul class="tags" id="tags" aria-labelledby="tags-label">
+            @foreach (var tag in Model.Tags)
+            {
+                <li class="tag">
+                    <span>@tag</span>
+                    <input type="hidden" name="Tags" value="@tag" />
+                    <button type="button" class="tag-remove" aria-label="Remove tag @tag">&times;</button>
+                </li>
+            }
+            <li><button type="button" class="button" id="tag-add" aria-label="Add tag">+</button></li>
+        </ul>
+
+        <label asp-for="Content">Content</label>
+        <textarea asp-for="Content" rows="14"></textarea>
+
+        <div><button class="button primary">Save</button></div>
+    </form>
+
+    <dialog id="tag-dialog" aria-labelledby="tag-dialog-label">
+        <form id="tag-form">
+            <label for="tag-input" id="tag-dialog-label">Tag</label>
+            <input id="tag-input" maxlength="@NoteViewModel.MaxTagLength" autocomplete="off" placeholder="Choose a tag or type a new one" />
+            <ul id="tag-options">
+                @foreach (var tag in Model.AllTags)
+                {
+                    <li><button type="button">@tag</button></li>
+                }
+            </ul>
+            <div class="dialog-buttons">
+                <button type="button" class="button" id="tag-cancel">Cancel</button>
+                <button class="button primary">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        (() => {
+            const $ = id => document.getElementById(id);
+            const dialog = $("tag-dialog"), input = $("tag-input"), tags = $("tags");
+            const options = [...$("tag-options").querySelectorAll("button")];
+            const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+            const filter = () => {
+                const text = input.value.trim().toLowerCase();
+                options.forEach(o => o.parentElement.hidden = !o.textContent.toLowerCase().includes(text));
+            };
+
+            const addTag = name => {
+                const connected = [...tags.querySelectorAll("input")].some(i => same(i.value, name));
+                if (connected) return;
+
+                const item = document.createElement("li");
+                item.className = "tag";
+                const label = document.createElement("span");
+                label.textContent = name;
+                const value = Object.assign(document.createElement("input"), { type: "hidden", name: "Tags", value: name });
+                const remove = Object.assign(document.createElement("button"), { type: "button", className: "tag-remove", textContent: "×" });
+                remove.setAttribute("aria-label", `Remove tag ${name}`);
+                item.append(label, value, remove);
+                tags.insertBefore(item, tags.lastElementChild);
+            };
+
+            $("tag-add").addEventListener("click", () => {
+                input.value = "";
+                filter();
+                dialog.showModal();
+            });
+            $("tag-cancel").addEventListener("click", () => dialog.close());
+            input.addEventListener("input", filter);
+
+            $("tag-options").addEventListener("click", e => {
+                if (!e.target.matches("button")) return;
+                input.value = e.target.textContent;
+                filter();
+                input.focus();
+            });
+
+            $("tag-form").addEventListener("submit", e => {
+                e.preventDefault();
+                const name = input.value.trim();
+                if (!name) return input.focus();
+                // Use the existing spelling when the tag is already known.
+                addTag(options.find(o => same(o.textContent, name))?.textContent ?? name);
+                dialog.close();
+            });
+
+            tags.addEventListener("click", e => {
+                if (e.target.matches(".tag-remove")) e.target.closest("li").remove();
+            });
+        })();
+    </script>
+}

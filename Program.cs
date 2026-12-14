@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using VTest.Db;
+using VTest.Db.Repositories;
+using VTest.Db.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
@@ -16,6 +18,9 @@ builder.Services.AddDbContext<Database>(options => options.UseSqlServer(new SqlC
     // The test server's certificate is self-signed. Do not carry this over to production.
     TrustServerCertificate = true,
 }.ConnectionString));
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITagRepository, TagRepository>();
+builder.Services.AddScoped<INoteRepository, NoteRepository>();
 
 var auth = builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
