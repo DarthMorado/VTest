@@ -1,7 +1,19 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using VTest.Db;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+
+// Connection settings come from environment variables. Only the test database is used for now.
+builder.Services.AddDbContext<Database>(options => options.UseSqlServer(new SqlConnectionStringBuilder
+{
+    DataSource = builder.Configuration["CLAUDE_DATABASE_SERVER_NAME"],
+    UserID = builder.Configuration["CLAUDE_DATABASE_LOGIN"],
+    Password = builder.Configuration["CLAUDE_DATABASE_PASSWORD"],
+    InitialCatalog = builder.Configuration["CLAUDE_DATABASE_TEST_DB"],
+}.ConnectionString));
 
 var auth = builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
