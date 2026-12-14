@@ -10,6 +10,22 @@ namespace VTest.Controllers;
 [Authorize, AutoValidateAntiforgeryToken]
 public class NotesController(INoteRepository notes, ITagRepository tags, IUserRepository users) : Controller
 {
+    private const int PageSize = 10;
+
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        var userId = await GetUserIdAsync();
+        var pageCount = Math.Max(1, (await notes.CountAsync(userId) + PageSize - 1) / PageSize);
+        page = Math.Clamp(page, 1, pageCount);
+
+        return View(new NoteListViewModel
+        {
+            Notes = await notes.GetPageAsync(userId, page, PageSize),
+            Page = page,
+            PageCount = pageCount,
+        });
+    }
+
     public async Task<IActionResult> Details(int id)
     {
         var note = await notes.GetAsync(id, await GetUserIdAsync());
@@ -72,7 +88,7 @@ public class NotesController(INoteRepository notes, ITagRepository tags, IUserRe
 
         notes.Remove(note);
         await notes.SaveAsync();
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction(nameof(Index));
     }
 
     private async Task<IActionResult> Form(NoteViewModel model)

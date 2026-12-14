@@ -1,0 +1,46 @@
+@model VTest.Models.NoteListViewModel
+@{
+    ViewData["Title"] = "Notes";
+}
+
+<h2>Notes</h2>
+
+@if (Model.Notes.Count == 0)
+{
+    <p>No notes yet. <a asp-action="Create">Create the first one</a></p>
+}
+else
+{
+    <ul class="note-list">
+        @foreach (var note in Model.Notes)
+        {
+            <li>
+                <a asp-action="Details" asp-route-id="@note.Id">@note.Name</a>
+                @if (note.NoteTags.Count > 0)
+                {
+                    <ul class="tags">
+                        @foreach (var tag in note.NoteTags.Select(nt => nt.Tag.Name).Order())
+                        {
+                            <li class="tag">@tag</li>
+                        }
+                    </ul>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.PageCount > 1)
+{
+    <div class="pager">
+        @if (Model.Page > 1)
+        {
+            <a class="button" asp-action="Index" asp-route-page="@(Model.Page - 1)" rel="prev">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.PageCount</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="button" asp-action="Index" asp-route-page="@(Model.Page + 1)" rel="next">Next</a>
+        }
+    </div>
+}

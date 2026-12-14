@@ -3,7 +3,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <h1><a href="~/">DN</a></h1>
-        <a class="nav-item" href="#" title="List">
+        <a class="nav-item" asp-controller="Notes" asp-action="Index" title="List">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
             <span>List</span>
         </a>
