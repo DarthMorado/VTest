@@ -48,7 +48,17 @@ else
         <label asp-for="Content">Content</label>
         <textarea asp-for="Content" rows="14"></textarea>
 
-        <div><button class="button primary">Save</button></div>
+        <div>
+            <button class="button primary">Save</button>
+            @if (Model.Mode == NoteMode.Edit)
+            {
+                <a class="button" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+            else
+            {
+                <a class="button" asp-action="Index">Cancel</a>
+            }
+        </div>
     </form>
 
     <dialog id="tag-dialog" aria-labelledby="tag-dialog-label">
