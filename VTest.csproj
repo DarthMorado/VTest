@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include=".claude\" />
+    <Content Include=".claude\skills\ef-database-conventions\SKILL.md" />
   </ItemGroup>
 
 </Project>
