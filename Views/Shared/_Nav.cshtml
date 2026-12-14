@@ -28,16 +28,18 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                 <span>@User.Identity.Name</span>
             </div>
-            <a class="nav-item" href="#" title="Logout">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H10" /></svg>
-                <span>Logout</span>
-            </a>
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                <button class="nav-item" title="Logout">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H10" /></svg>
+                    <span>Logout</span>
+                </button>
+            </form>
         </div>
     }
     else
     {
         <div class="nav-right">
-            <a class="nav-item" href="#" title="Log In">
+            <a class="nav-item" asp-controller="Auth" asp-action="Login" title="Log In">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4" /></svg>
                 <span>Log In</span>
             </a>
