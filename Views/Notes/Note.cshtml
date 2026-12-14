@@ -54,13 +54,16 @@ else
     <dialog id="tag-dialog" aria-labelledby="tag-dialog-label">
         <form id="tag-form">
             <label for="tag-input" id="tag-dialog-label">Tag</label>
-            <input id="tag-input" maxlength="@NoteViewModel.MaxTagLength" autocomplete="off" placeholder="Choose a tag or type a new one" />
-            <ul id="tag-options">
-                @foreach (var tag in Model.AllTags)
-                {
-                    <li><button type="button">@tag</button></li>
-                }
-            </ul>
+            <div class="combo" id="tag-combo">
+                <input id="tag-input" maxlength="@NoteViewModel.MaxTagLength" autocomplete="off" placeholder="Choose a tag or type a new one" />
+                <button type="button" id="tag-toggle" aria-label="Show tags" aria-controls="tag-options" aria-expanded="false">&#9662;</button>
+                <ul id="tag-options" hidden>
+                    @foreach (var tag in Model.AllTags)
+                    {
+                        <li><button type="button">@tag</button></li>
+                    }
+                </ul>
+            </div>
             <div class="dialog-buttons">
                 <button type="button" class="button" id="tag-cancel">Cancel</button>
                 <button class="button primary">Save</button>
@@ -72,12 +75,19 @@ else
         (() => {
             const $ = id => document.getElementById(id);
             const dialog = $("tag-dialog"), input = $("tag-input"), tags = $("tags");
-            const options = [...$("tag-options").querySelectorAll("button")];
+            const combo = $("tag-combo"), list = $("tag-options"), toggle = $("tag-toggle");
+            const options = [...list.querySelectorAll("button")];
             const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-            const filter = () => {
-                const text = input.value.trim().toLowerCase();
-                options.forEach(o => o.parentElement.hidden = !o.textContent.toLowerCase().includes(text));
+            const visible = () => options.filter(o => !o.parentElement.hidden);
+            const closeList = () => {
+                list.hidden = true;
+                toggle.setAttribute("aria-expanded", "false");
+            };
+            const openList = text => {
+                options.forEach(o => o.parentElement.hidden = !o.textContent.toLowerCase().includes(text.trim().toLowerCase()));
+                list.hidden = visible().length === 0;
+                toggle.setAttribute("aria-expanded", String(!list.hidden));
             };
 
             const addTag = name => {
@@ -97,17 +107,44 @@ else
 
             $("tag-add").addEventListener("click", () => {
                 input.value = "";
-                filter();
+                closeList();
                 dialog.showModal();
+                input.focus();
             });
             $("tag-cancel").addEventListener("click", () => dialog.close());
-            input.addEventListener("input", filter);
 
-            $("tag-options").addEventListener("click", e => {
+            input.addEventListener("input", () => openList(input.value));
+            input.addEventListener("click", () => openList(input.value));
+            // The arrow shows every tag, whatever is typed.
+            toggle.addEventListener("click", () => {
+                list.hidden ? openList("") : closeList();
+                input.focus();
+            });
+            list.addEventListener("click", e => {
                 if (!e.target.matches("button")) return;
                 input.value = e.target.textContent;
-                filter();
                 input.focus();
+                closeList();
+            });
+
+            // Keep the focus in the field while clicking, so the list does not close too early.
+            [list, toggle].forEach(el => el.addEventListener("mousedown", e => e.preventDefault()));
+            combo.addEventListener("focusout", e => {
+                if (!combo.contains(e.relatedTarget)) closeList();
+            });
+            combo.addEventListener("keydown", e => {
+                if (e.key === "Escape" && !list.hidden) {
+                    // Close only the list; a second Escape closes the window.
+                    e.preventDefault();
+                    input.focus();
+                    closeList();
+                } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (list.hidden) openList(input.value);
+                    const items = [input, ...visible()];
+                    const step = e.key === "ArrowDown" ? 1 : -1;
+                    items[Math.min(Math.max(items.indexOf(document.activeElement) + step, 0), items.length - 1)].focus();
+                }
             });
 
             $("tag-form").addEventListener("submit", e => {
